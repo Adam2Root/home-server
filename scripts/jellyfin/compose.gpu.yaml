@@ -1,0 +1,7 @@
+# Added only when the processor's built-in graphics is available, for video conversion.
+services:
+  jellyfin:
+    group_add:
+      - "${RENDER_GID:?}"
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128

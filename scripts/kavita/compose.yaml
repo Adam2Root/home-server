@@ -1,0 +1,24 @@
+# Kavita, the ebook library. Listens on the Tailscale and home network addresses only.
+# The values come from the .env file that install.sh writes.
+name: homeserver-kavita
+services:
+  kavita:
+    image: jvmilazz0/kavita:latest
+    container_name: kavita
+    restart: unless-stopped
+    user: "${APP_UID:?}:${APP_GID:?}"
+    ports:
+      - "${TS_IP:?}:5000:5000"
+      - "${LAN_IP:?}:5000:5000"
+    environment:
+      TZ: Etc/UTC
+    volumes:
+      - ${DATA_DIR:?}/config:/kavita/config
+      # Read only: Kavita can never change or delete a book.
+      - ${BOOKS_DIR:?}:/books:ro
+
+# The same network as the monitor and dashboard, so they reach it as "kavita".
+networks:
+  default:
+    name: homeserver-apps_default
+    external: true

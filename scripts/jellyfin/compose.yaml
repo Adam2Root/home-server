@@ -1,0 +1,23 @@
+# Jellyfin. Listens on the Tailscale and home network addresses only.
+# The values come from the .env file that install.sh writes.
+name: homeserver-jellyfin
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    restart: unless-stopped
+    user: "${APP_UID:?}:${APP_GID:?}"
+    ports:
+      - "${TS_IP:?}:8096:8096"
+      - "${LAN_IP:?}:8096:8096"
+    volumes:
+      - ${DATA_DIR:?}/config:/config
+      - ${DATA_DIR:?}/cache:/cache
+      # Read only: Jellyfin can never change or delete a film.
+      - ${MEDIA_DIR:?}:/media:ro
+
+# The same network as the monitor and dashboard, so they reach it as "jellyfin".
+networks:
+  default:
+    name: homeserver-apps_default
+    external: true
