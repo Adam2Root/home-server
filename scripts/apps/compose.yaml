@@ -1,0 +1,16 @@
+# Uptime Kuma (monitor). Listens on the Tailscale address only.
+# TS_IP comes from the .env file that install.sh writes.
+# The old Homepage dashboard was removed on 2026-12-06: the custom dashboard (scripts/dashboard) replaced it.
+name: homeserver-apps
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:2
+    container_name: uptime-kuma
+    restart: unless-stopped
+    ports:
+      - "${TS_IP:?}:3001:3001"
+    volumes:
+      - uptime-kuma-data:/app/data
+
+volumes:
+  uptime-kuma-data:
