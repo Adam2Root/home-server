@@ -13,26 +13,31 @@ It started as a PC that would not show a picture. The whole story, with the mist
 
 ```mermaid
 flowchart TB
-    devices["PC and phone"]
+    devices(["PC and phone"]) <-->|Obsidian Sync| vault
     subgraph server["Home server, Ubuntu"]
-        vault[("Notes vault")]
-        night["Night notes<br/>Claude on a copy"]
-        gate{"validate.js"}
         report["Morning report<br/>read-only tools"]
-        kuma["Uptime Kuma"]
-        ntfy["ntfy"]
+        vault[("Notes vault")]
+        night["Night notes<br/>Claude works on a copy"]
+        gate{"validate.js<br/>checks every change"}
+        kuma["Uptime Kuma and ntfy<br/>alert my phone over Tailscale"]
     end
-    devices <-->|Obsidian Sync| vault
-    vault -->|copy| night
-    night --> gate
-    gate -->|accepted changes only| vault
     report -->|report file| vault
-    night -->|heartbeat| kuma
-    report -->|heartbeat| kuma
-    night --> ntfy
-    report --> ntfy
-    kuma --> ntfy
-    ntfy -->|Tailscale| devices
+    vault -->|a copy| night
+    night --> gate
+    gate -->|only accepted changes| vault
+    report & night -.->|heartbeat| kuma
+
+    classDef device fill:#1f6feb,stroke:#1f6feb,color:#ffffff
+    classDef store fill:#238636,stroke:#238636,color:#ffffff
+    classDef job fill:#30363d,stroke:#6e7681,color:#f0f6fc
+    classDef check fill:#9e6a03,stroke:#9e6a03,color:#ffffff
+    classDef alert fill:#8957e5,stroke:#8957e5,color:#ffffff
+    class devices device
+    class vault store
+    class night,report job
+    class gate check
+    class kuma alert
+    style server fill:none,stroke:#6e7681,stroke-dasharray:5 4
 ```
 
 The server also has a home page of its own: temperatures, memory, disk and uptime on the left, a service check and links on the right. I blurred the personal parts. I haven't published its code yet.
